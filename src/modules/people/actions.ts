@@ -12,19 +12,25 @@ export async function loginPeople(form: FormData) {
  const code=String(form.get("code")??"").trim(), password=form.get("password");
  if (!code || code.length>40 || !validPassword(password)) redirect("/people/login?error=1");
  const raw=token();
+ const started=performance.now();
+ let passwordMs=0;
  const ok=await withTransaction(async conn=>{
-  const [rows]=await conn.execute<RowDataPacket[]>(`SELECT a.employee_id,a.password_hash,a.failed_attempts,(a.locked_until>UTC_TIMESTAMP()) locked FROM people_accounts a JOIN employees e ON e.id=a.employee_id WHERE e.employee_code=? AND e.is_active=1 FOR UPDATE OF a`,[code]);
+  const [rows]=await conn.execute<RowDataPacket[]>(`SELECT a.employee_id,a.password_hash,a.failed_attempts,a.locked_until,(a.locked_until>UTC_TIMESTAMP()) locked FROM people_accounts a JOIN employees e ON e.id=a.employee_id WHERE e.employee_code=? AND e.is_active=1 FOR UPDATE OF a`,[code]);
   const a=rows[0];
   if (!a?.password_hash || a.locked) return false;
-  if (!(await bcrypt.compare(password,a.password_hash))) {
+  const passwordStarted=performance.now();
+  const matches=await bcrypt.compare(password,a.password_hash);
+  passwordMs=performance.now()-passwordStarted;
+  if (!matches) {
    await conn.execute("UPDATE people_accounts SET failed_attempts=?,locked_until=IF(? >= 5,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 15 MINUTE),NULL) WHERE employee_id=?",[(Number(a.failed_attempts)%5)+1,(Number(a.failed_attempts)%5)+1,a.employee_id]);
    return false;
   }
-  await conn.execute("UPDATE people_accounts SET failed_attempts=0,locked_until=NULL WHERE employee_id=?",[a.employee_id]);
+  if (Number(a.failed_attempts)>0 || a.locked_until) await conn.execute("UPDATE people_accounts SET failed_attempts=0,locked_until=NULL WHERE employee_id=?",[a.employee_id]);
   await conn.execute("DELETE FROM people_sessions WHERE employee_id=?",[a.employee_id]);
   await conn.execute("INSERT INTO people_sessions(token_hash,employee_id,expires_at) VALUES(?,?,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 8 HOUR))",[digest(raw),a.employee_id]);
   return true;
  });
+ console.info("people.login.timing",JSON.stringify({totalMs:Math.round(performance.now()-started),passwordMs:Math.round(passwordMs)}));
  if(!ok) redirect("/people/login?error=1");
  (await cookies()).set(COOKIE,raw,{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/people",maxAge:28800});
  redirect("/people");
