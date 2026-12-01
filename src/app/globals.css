@@ -1,2 +1,41 @@
 @import "tailwindcss";
 :root{color-scheme:light}body{margin:0;font-family:Arial,system-ui,sans-serif;background:#f8fafc;color:#0f172a}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #b91c1c;outline-offset:3px}
+
+
+/* JOJO high-contrast control system. Screen only: preserve document exports. */
+@media screen {
+  :root {
+    --jojo-control-border: #334155;
+    --jojo-panel-border: #1e293b;
+  }
+  :where(form) :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]), select, textarea) {
+    border-color: var(--jojo-control-border);
+  }
+  :where(form) :is(input, select, textarea):focus-visible {
+    outline: 2px solid #b91c1c;
+    outline-offset: 2px;
+  }
+  :where(form) :is(input, select, textarea):disabled {
+    border-color: #94a3b8;
+    cursor: not-allowed;
+  }
+  :where(form) :is(input, select, textarea)[aria-invalid="true"] {
+    border-color: #b91c1c;
+  }
+  :where(form).border:not([class*="border-dashed"]) {
+    border-color: var(--jojo-panel-border);
+  }
+}
+
+@media screen {
+  :where(main, section) :is(article, dl, form).border:not([class*="border-dashed"]),
+  :where(main, section) a.rounded-2xl.border.bg-white,
+  section.rounded-3xl.border.bg-white {
+    border-color: var(--jojo-panel-border);
+  }
+  :where(form) :is(input,select,textarea):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) {
+    min-width: 0;
+    background-color: white;
+  }
+  :where(form) :is(input,select,textarea):disabled { background-color: #f1f5f9; }
+}
