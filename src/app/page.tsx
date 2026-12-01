@@ -1,0 +1,1 @@
+import {redirect} from "next/navigation";import {connection} from "next/server";export default async function Page(){await connection();if(process.env.PEOPLE_ENABLED==="true")redirect("/people");return <main className="mx-auto max-w-lg p-8"><h1 className="text-3xl font-bold text-red-700">JOJO People</h1><p className="mt-4">Portal karyawan belum diaktifkan.</p></main>}

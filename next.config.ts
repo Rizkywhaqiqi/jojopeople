@@ -1,0 +1,2 @@
+import type {NextConfig} from "next";import {securityHeaders,htmlCsp,privateHeaders} from "./src/core/http/security-headers";
+const config:NextConfig={poweredByHeader:false,cacheComponents:true,partialPrefetching:true,async headers(){const p=process.env.NODE_ENV==="production";return [{source:"/:path*",headers:securityHeaders(p)},{source:"/people/:path*",headers:[...privateHeaders,{key:"Content-Security-Policy",value:htmlCsp(p)}]}]},turbopack:{rules:{"*.css":{loaders:["@tailwindcss/turbopack"],as:"*.css"}}}};export default config;

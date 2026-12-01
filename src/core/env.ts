@@ -1,0 +1,3 @@
+import {z} from "zod";
+const schema=z.object({DB_HOST:z.string().min(1),DB_PORT:z.coerce.number().int().min(1).max(65535).default(3306),DB_USER:z.string().min(1),DB_PASSWORD:z.string().min(1),DB_NAME:z.string().regex(/^[A-Za-z0-9_]+$/),DB_SSL_MODE:z.enum(["disabled","verify-ca"]),DB_SSL_CA:z.string().optional(),DB_CONNECTION_LIMIT:z.coerce.number().int().min(1).max(5).default(2),DB_QUEUE_LIMIT:z.coerce.number().int().min(1).max(100).default(20)});
+export function getDbEnv(){const v=schema.parse(process.env);if(v.DB_SSL_MODE==="verify-ca"&&!v.DB_SSL_CA?.trim())throw new Error("CA required");return v;}
