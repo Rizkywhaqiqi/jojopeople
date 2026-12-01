@@ -13,7 +13,7 @@ export async function loginPeople(form: FormData) {
  if (!code || code.length>40 || !validPassword(password)) redirect("/people/login?error=1");
  const raw=token();
  const ok=await withTransaction(async conn=>{
-  const [rows]=await conn.execute<RowDataPacket[]>(`SELECT a.employee_id,a.password_hash,a.failed_attempts,(a.locked_until>UTC_TIMESTAMP()) locked FROM people_accounts a JOIN employees e ON e.id=a.employee_id WHERE e.employee_code=? AND e.is_active=1 FOR UPDATE`,[code]);
+  const [rows]=await conn.execute<RowDataPacket[]>(`SELECT a.employee_id,a.password_hash,a.failed_attempts,(a.locked_until>UTC_TIMESTAMP()) locked FROM people_accounts a JOIN employees e ON e.id=a.employee_id WHERE e.employee_code=? AND e.is_active=1 FOR UPDATE OF a`,[code]);
   const a=rows[0];
   if (!a?.password_hash || a.locked) return false;
   if (!(await bcrypt.compare(password,a.password_hash))) {
