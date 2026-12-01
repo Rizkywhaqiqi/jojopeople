@@ -1,2 +1,2 @@
 # JOJO People
-Employee self-service portal. Development only; no production database setup authorized.
+Standalone employee portal extracted from HRjj PR #33. Admin approval, activation, leave entitlements, announcements and payslip publishing remain in HRjj. Shared schema owned by HRjj migrations 0024/0025; never run migrations here. Portal disabled by default. Use distinct least-privilege credentials and isolated test database; never copy production secrets to preview. No access to HR admin cookies or encryption keys. Enable only after HRjj admin-only split, schema migration approval and authenticated integration tests. No production data copied. PWA manifest present, installability unverified. No service worker caches employee data.
