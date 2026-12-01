@@ -2,7 +2,7 @@ import type { ConnectionOptions } from "mysql2/promise";
 import { getDbEnv } from "./env";
 
 /**
- * Builds the shared MySQL connection options used by the app and migrations.
+ * Builds the shared MySQL connection options used by the employee portal.
  * DB_SSL_CA is intentionally supplied through the environment so Vercel does
  * not need a certificate file checked into the repository.
  */
@@ -26,6 +26,6 @@ export function getDbConnectionOptions(
     ...overrides,
   };
 
-  if (env.DB_SSL_MODE === "verify-ca") options.ssl = { ca: env.DB_SSL_CA, rejectUnauthorized: true };
+  if (env.DB_SSL_MODE === "verify-ca") options.ssl = { ca: env.DB_SSL_CA, rejectUnauthorized: true, verifyIdentity: true };
   return options;
 }

@@ -47,10 +47,9 @@ export async function logoutPeople() {
 }
 export async function submitPeopleRequest(form:FormData) {
  const actor=await requirePeople();
- const parsed=z.object({kind:z.enum(["PROFILE","LETTER"]),description:z.string().trim().min(10).max(1000),start:z.string().date().optional(),end:z.string().date().optional()}).safeParse({kind:form.get("kind"),description:form.get("description"),start:form.get("start")||undefined,end:form.get("end")||undefined});
+ const parsed=z.object({kind:z.enum(["PROFILE","LETTER"]),description:z.string().trim().min(10).max(1000)}).safeParse({kind:form.get("kind"),description:form.get("description")});
  if(!parsed.success) redirect("/people/requests?error=1");
  const d=parsed.data;
- 
- await executeSql("INSERT INTO people_requests(employee_id,kind,description,start_date,end_date) SELECT id,?,?,?,? FROM employees WHERE id=? AND is_active=1",[d.kind,d.description,null,null,actor.employee_id]);
- redirect("/people/requests?ok=1");
+ const result=await executeSql("INSERT INTO people_requests(employee_id,kind,description) SELECT id,?,? FROM employees WHERE id=? AND is_active=1",[d.kind,d.description,actor.employee_id]);
+ redirect(result.affectedRows===1?"/people/requests?ok=1":"/people/requests?error=1");
 }
