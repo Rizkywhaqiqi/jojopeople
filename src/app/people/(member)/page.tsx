@@ -15,7 +15,7 @@ export default async function Page() {
         <h2 id="services-heading" className="text-lg font-semibold">Layanan mandiri</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {services.map(({ href, label, description }) => (
-            <Link key={href} href={href} className="rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-red-300">
+            <Link prefetch={false} key={href} href={href} className="rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-red-300">
               <h3 className="font-semibold">{label}</h3>
               <p className="mt-1 text-sm text-slate-600">{description}</p>
             </Link>
